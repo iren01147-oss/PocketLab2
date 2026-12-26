@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17251f">
+<title>Little Basil Bistro</title>
+<style>
+:root{--ink:#25342b;--cream:#f5efdf;--paper:#fffaf0;--green:#476b50;--sage:#dce6d4;--red:#c95e4c;--gold:#e9b84f;--muted:#8b8a78}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17251f;color:var(--ink);font-family:Georgia,'Times New Roman',serif;touch-action:manipulation}
+button{font:inherit;border:0;cursor:pointer}#game{height:100dvh;width:100vw;display:flex;flex-direction:column;background:var(--cream);overflow:hidden}
+.top{height:64px;flex:none;background:#20372d;color:#fff8e9;display:flex;align-items:center;justify-content:space-between;padding:0 22px;box-shadow:0 3px 12px #17251f55;z-index:2}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:bold;letter-spacing:.3px}.brand-mark{width:38px;height:38px;border-radius:13px;background:#f5e9ca;display:grid;place-items:center;font-size:23px}
+.stats{display:flex;gap:10px;align-items:center}.stat{background:#ffffff14;border:1px solid #ffffff20;padding:7px 13px;border-radius:12px;font:600 13px Arial,sans-serif;white-space:nowrap}.stat b{color:#f6cc6a;margin-left:5px}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(285px,.9fr);gap:14px;padding:14px 18px}
+.left{min-width:0;display:flex;flex-direction:column;gap:10px}.section-head{display:flex;justify-content:space-between;align-items:center;font:700 11px Arial,sans-serif;letter-spacing:2px;color:#7b806d;padding:2px 4px}
+.scene{position:relative;flex:1;min-height:250px;border-radius:20px;overflow:hidden;background:#c8b69a;box-shadow:0 7px 22px #5d523522;border:5px solid #fff9ed}
+.scene svg{width:100%;height:100%;display:block}.scene-label{position:absolute;left:15px;bottom:13px;background:#fffaf0ed;border-radius:12px;padding:9px 13px;box-shadow:0 3px 12px #30251b22}.scene-label strong{display:block;font-size:17px}.scene-label small{font:11px Arial;color:#777}
+.scene-pill{position:absolute;right:14px;top:13px;background:#fffaf0e8;border-radius:20px;padding:7px 11px;font:700 10px Arial;letter-spacing:1px;color:#527052}
+.table-hit{cursor:pointer;filter:drop-shadow(0 2px 2px #49341b55)}.table-hit:active{opacity:.7}
+.bottom-hint{display:flex;justify-content:space-between;font:11px Arial;color:#7c806f;padding:0 5px}
+.right{display:flex;flex-direction:column;gap:10px;min-height:0}.panel{background:var(--paper);border:1px solid #e8dfca;border-radius:17px;padding:13px 14px;box-shadow:0 4px 15px #4b3a1c0d}
+.panel-title{display:flex;justify-content:space-between;align-items:center;font:700 11px Arial;letter-spacing:1.6px;color:#85816e;margin-bottom:10px}.tiny{font:11px Arial;color:#8c897b}
+.orders{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;flex:1}
+.order{display:grid;grid-template-columns:39px 1fr auto;align-items:center;gap:9px;background:#fffdf7;border:1px solid #eee5d3;border-radius:13px;padding:9px}.avatar{width:37px;height:37px;border-radius:12px;background:#e8eddf;display:grid;place-items:center;font-size:22px}.order strong{font-size:14px}.order small{display:block;font:11px Arial;color:#8b8879;margin-top:3px}.order button{background:#476b50;color:white;border-radius:10px;padding:8px 10px;font:700 11px Arial}.order button:disabled{background:#c9c9bb;color:#777}
+.kitchen{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.dish{background:#f3eddd;border:1px solid #e8dec7;border-radius:12px;padding:9px 5px;text-align:center;color:#39483b}.dish span{font-size:23px;display:block}.dish b{display:block;font:700 10px Arial;margin-top:4px}.dish small{font:10px Arial;color:#8a8777}
+.footer{height:58px;flex:none;background:#fffaf0;border-top:1px solid #e6ddc9;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}.tab{background:transparent;color:#898a7b;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10px Arial;min-width:65px}.tab span{font-size:20px}.tab.active{color:var(--red)}
+.modal-back{position:fixed;inset:0;background:#14231dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}.modal{width:min(430px,100%);background:#fffaf0;border-radius:20px;padding:20px;box-shadow:0 15px 60px #0005}.modal h2{margin:0 0 6px;font-size:24px}.modal p{font:13px/1.5 Arial;color:#747769}.modal-actions{display:flex;gap:8px;margin-top:16px}.primary,.secondary{padding:12px 15px;border-radius:12px;font:700 12px Arial}.primary{background:var(--green);color:white;flex:1}.secondary{background:#ece6d7;color:#555}
+.toast{position:fixed;left:50%;bottom:72px;transform:translate(-50%,15px);background:#20372d;color:#fff7e7;border-radius:20px;padding:10px 16px;font:12px Arial;opacity:0;transition:.2s;z-index:8;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.top{height:52px;padding:0 10px}.brand{font-size:16px}.brand-mark{width:31px;height:31px}.stat{padding:6px 8px;font-size:11px}.main{padding:8px;gap:8px;grid-template-columns:minmax(0,1.3fr) minmax(220px,.9fr)}.scene{min-height:190px}.panel{padding:10px}.order{padding:7px;grid-template-columns:31px 1fr auto;gap:6px}.avatar{width:30px;height:30px;font-size:18px}.order strong{font-size:12px}.order button{padding:7px}.dish{padding:7px 3px}.dish span{font-size:19px}}
+@media(max-width:520px){.main{grid-template-columns:1fr;grid-template-rows:minmax(180px,1.05fr) minmax(170px,.95fr);overflow:hidden}.left{min-height:0}.right{min-height:0}.scene{min-height:0}.orders{max-height:110px}.bottom-hint{font-size:9px}.footer{height:50px}.stats .stat:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<div id="game">
+<header class="top"><div class="brand"><div class="brand-mark">🍅</div> Little Basil Bistro</div><div class="stats"><div class="stat">DAY <b id="day">1</b></div><div class="stat">⭐ <b id="rating">4.5</b></div><div class="stat">🪙 <b id="coins">180</b></div></div></header>
+<main class="main">
+<section class="left">
+<div class="section-head"><span>YOUR RESTAURANT</span><span id="open-state">● OPEN</span></div>
+<div class="scene">
+<div class="scene-pill">LUNCH SERVICE · SHIFT 1</div>
+<svg viewBox="0 0 900 570" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Isometric cozy restaurant interior">
+<defs>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#d8c7a8"/><stop offset="1" stop-color="#a98763"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#eee5d2"/><stop offset="1" stop-color="#cbb99e"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#986b46"/><stop offset="1" stop-color="#573b2c"/></linearGradient>
+<filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="900" height="570" fill="#b9a98e"/>
+<path d="M0 0H900V330L450 485 0 330Z" fill="url(#wall)"/>
+<path d="M0 330L450 485 900 330V570H0Z" fill="url(#floor)"/>
+<path d="M0 330L450 485 900 330" fill="none" stroke="#8f7658" stroke-width="8"/>
+<!-- window -->
+<rect x="42" y="55" width="195" height="205" rx="5" fill="#8d765d"/><rect x="52" y="65" width="175" height="185" fill="#a9c4b1"/><path d="M52 180Q105 120 140 168T227 142V250H52Z" fill="#698b67"/><path d="M52 125Q100 95 150 135T227 100V190H52Z" fill="#d6e1c9"/><path d="M140 65V250M52 158H227" stroke="#f1e6d1" stroke-width="11"/>
+<!-- right window -->
+<rect x="657" y="48" width="190" height="215" rx="5" fill="#8d765d"/><rect x="667" y="58" width="170" height="195" fill="#a9c5b5"/><path d="M667 160Q720 118 750 158T837 125V253H667Z" fill="#628365"/><path d="M752 58V253M667 156H837" stroke="#f3e7d2" stroke-width="10"/>
+<!-- back counter and shelves -->
+<rect x="290" y="85" width="280" height="105" rx="8" fill="#684b37"/><rect x="302" y="98" width="256" height="7" fill="#c99a5e"/><rect x="302" y="145" width="256" height="7" fill="#c99a5e"/>
+<g fill="#d9c49a"><rect x="320" y="112" width="22" height="30" rx="4"/><rect x="354" y="115" width="20" height="27" rx="4"/><rect x="390" y="110" width="26" height="32" rx="4"/><rect x="438" y="113" width="20" height="29" rx="4"/><rect x="477" y="109" width="23" height="33" rx="4"/><rect x="520" y="115" width="21" height="27" rx="4"/></g>
+<!-- kitchen -->
+<path d="M265 245L515 245 615 300 360 300Z" fill="#f1e7d3" stroke="#8c765c" stroke-width="5"/>
+<path d="M360 300V385L615 385V300Z" fill="#8c6345"/><path d="M360 300L615 300" stroke="#fff4df" stroke-width="8"/>
+<rect x="320" y="220" width="160" height="72" rx="8" fill="#333b37"/><rect x="331" y="231" width="138" height="48" rx="5" fill="#1e2926"/>
+<g fill="#e4a64e"><circle cx="360" cy="253" r="16"/><circle cx="430" cy="253" r="16"/></g><g fill="#303a32"><circle cx="360" cy="253" r="9"/><circle cx="430" cy="253" r="9"/></g>
+<!-- island -->
+<path d="M390 335L585 285 725 355 520 410Z" fill="#f3ead7" stroke="#8e785f" stroke-width="5"/><path d="M520 410V476L725 420V355Z" fill="#80583d"/><path d="M520 410L725 355" stroke="#fff7e7" stroke-width="8"/>
+<g><ellipse cx="540" cy="353" rx="24" ry="12" fill="#d9e1c6"/><circle cx="533" cy="348" r="7" fill="#6c965c"/><circle cx="548" cy="356" r="6" fill="#d85d45"/><ellipse cx="625" cy="330" rx="19" ry="10" fill="#e7d5a9"/><circle cx="620" cy="326" r="6" fill="#b9a24e"/></g>
+<!-- floor rug -->
+<path d="M100 410L370 315 555 410 285 510Z" fill="#a65e46" opacity=".5"/><path d="M120 408L370 327 535 410 285 493Z" fill="none" stroke="#e4c18a" stroke-width="4" opacity=".6"/>
+<!-- tables -->
+<g class="table-hit" data-table="1"><ellipse cx="190" cy="395" rx="91" ry="27" fill="#59412f" opacity=".24" filter="url(#shadow)"/><path d="M105 355L190 326 273 357 188 390Z" fill="#a8754c" stroke="#5b402d" stroke-width="5"/><path d="M188 390V432" stroke="#65452e" stroke-width="10"/><path d="M92 370L117 378 117 414 92 406Z" fill="#9a6543"/><path d="M260 369L284 360 284 398 260 407Z" fill="#9a6543"/><circle cx="188" cy="358" r="11" fill="#e8e1cc"/><circle cx="188" cy="358" r="5" fill="#d9b85f"/></g>
+<g class="table-hit" data-table="2"><ellipse cx="700" cy="450" rx="92" ry="25" fill="#59412f" opacity=".25" filter="url(#shadow)"/><path d="M614 414L704 381 790 415 700 450Z" fill="#a8754c" stroke="#5b402d" stroke-width="5"/><path d="M700 450V491" stroke="#65452e" stroke-width="10"/><path d="M596 423L620 414 620 450 596 459Z" fill="#986341"/><path d="M782 424L806 415 806 452 782 461Z" fill="#986341"/><circle cx="704" cy="415" r="11" fill="#eee5d2"/><circle cx="704" cy="415" r="5" fill="#d9b85f"/></g>
+<g class="table-hit" data-table="3"><ellipse cx="440" cy="475" rx="75" ry="21" fill="#59412f" opacity=".22" filter="url(#shadow)"/><path d="M370 446L442 421 510 448 438 475Z" fill="#a8754c" stroke="#5b402d" stroke-width="5"/><path d="M438 475V512" stroke="#65452e" stroke-width="9"/><circle cx="440" cy="448" r="9" fill="#eee5d2"/></g>
+<!-- plants -->
+<g><path d="M40 345V410H100V345Z" fill="#9a6745"/><ellipse cx="70" cy="345" rx="35" ry="13" fill="#bc8a5c"/><g fill="#52744e"><ellipse cx="54" cy="320" rx="15" ry="34" transform="rotate(-30 54 320)"/><ellipse cx="83" cy="316" rx="17" ry="38" transform="rotate(28 83 316)"/><ellipse cx="68" cy="300" rx="13" ry="35"/></g></g>
+<g><path d="M795 330V398H860V330Z" fill="#9a6745"/><ellipse cx="827" cy="330" rx="34" ry="12" fill="#bc8a5c"/><g fill="#55764e"><ellipse cx="808" cy="304" rx="15" ry="35" transform="rotate(-30 808 304)"/><ellipse cx="839" cy="301" rx="17" ry="39" transform="rotate(28 839 301)"/><ellipse cx="825" cy="284" rx="13" ry="35"/></g></g>
+<!-- hanging lights -->
+<g stroke="#594a39" stroke-width="3"><path d="M300 0V85M570 0V75M750 0V80"/></g><g fill="#e9c477"><path d="M277 85Q300 125 323 85Z"/><path d="M548 75Q570 115 592 75Z"/><path d="M728 80Q750 120 772 80Z"/></g><g fill="#fff2c8" opacity=".45"><circle cx="300" cy="93" r="34"/><circle cx="570" cy="83" r="30"/><circle cx="750" cy="88" r="30"/></g>
+</svg>
+<div class="scene-label"><strong>🍃 Little Basil Bistro</strong><small>3 tables · cozy neighborhood dining</small></div>
+</div>
+<div class="bottom-hint"><span>👥 <b id="waiting">2</b> guests waiting</span><span>🍳 Kitchen running smoothly</span><span>⏱ <b id="clock">00:00</b></span></div>
+</section>
+<aside class="right">
+<div class="panel"><div class="panel-title"><span>SERVICE COUNTER</span><span class="tiny" id="served">0 served today</span></div><div class="orders" id="orders"></div></div>
+<div class="panel"><div class="panel-title"><span>QUICK KITCHEN</span><span class="tiny">Freshly prepared</span></div><div class="kitchen">
+<button class="dish" data-dish="Pasta"><span>🍝</span><b>Garden Pasta</b><small>12 coins</small></button>
+<button class="dish" data-dish="Soup"><span>🥣</span><b>Tomato Soup</b><small>9 coins</small></button>
+<button class="dish" data-dish="Cake"><span>🍰</span><b>Berry Cake</b><small>15 coins</small></button>
+</div></div>
+<div class="panel"><div class="panel-title"><span>BISTRO UPGRADES</span><span class="tiny">Level <b id="level">1</b></span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><b style="font-size:13px">Kitchen equipment</b><div class="tiny">Serve guests faster</div></div><button class="primary" id="upgrade" style="padding:9px 12px;flex:none">Upgrade · 100 🪙</button></div></div>
+</aside>
+</main>
+<footer class="footer"><button class="tab active" data-tab="service"><span>🍽️</span>Service</button><button class="tab" data-tab="menu"><span>📖</span>Menu</button><button class="tab" data-tab="team"><span>👩‍🍳</span>Team</button><button class="tab" data-tab="shop"><span>🛠️</span>Shop</button></footer>
+</div>
+<div class="modal-back" id="modal"><div class="modal"><h2 id="modal-title">Bistro</h2><p id="modal-text"></p><div class="modal-actions"><button class="secondary" id="close-modal">Close</button><button class="primary" id="modal-action">Continue</button></div></div></div><div class="toast" id="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const names=['Mia','Oliver','Amira','Leo','Nora','Adam','Sofia','Elias','Lina','Noah'];
+const faces=['👩🏻','👨🏽','👩🏾','👨🏻','👩🏼','👨🏾','👩🏻‍🦰','👨🏼'];
+const dishes=['Garden Pasta','Tomato Soup','Berry Cake'];
+const icons=['🍝','🥣','🍰'];
+let state={coins:180,day:1,rating:4.5,served:0,level:1,guests:[],elapsed:0,team:1,menu:0};
+try{state={...state,...JSON.parse(localStorage.getItem('bistro-save')||'{}')}}catch(e){}
+let nextId=1;
+function save(){localStorage.setItem('bistro-save',JSON.stringify(state))}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
+function sync(){$('coins').textContent=state.coins;$('day').textContent=state.day;$('rating').textContent=state.rating.toFixed(1);$('served').textContent=state.served+' served today';$('level').textContent=state.level;$('waiting').textContent=state.guests.length;$('clock').textContent=String(Math.floor(state.elapsed/60)).padStart(2,'0')+':'+String(state.elapsed%60).padStart(2,'0');save()}
+function addGuest(){if(state.guests.length>=5)return;const n=names[Math.floor(Math.random()*names.length)],d=Math.floor(Math.random()*3);state.guests.push({id:nextId++,name:n,face:faces[Math.floor(Math.random()*faces.length)],dish:d,patience:100});renderOrders();sync()}
+function renderOrders(){const host=$('orders');host.innerHTML='';if(!state.guests.length){host.innerHTML='<div class="tiny" style="text-align:center;padding:18px">No guests waiting. Take a moment to enjoy the calm. 🌿</div>';return}state.guests.forEach(g=>{const row=document.createElement('div');row.className='order';row.innerHTML='<div class="avatar">'+g.face+'</div><div><strong>'+g.name+'</strong><small>'+icons[g.dish]+' '+dishes[g.dish]+' · <span style="color:#c16a4e">♥ '+Math.ceil(g.patience)+'%</span></small></div><button data-id="'+g.id+'">Serve</button>';row.querySelector('button').addEventListener('click',()=>serve(g.id));host.appendChild(row)})}
+function serve(id){const i=state.guests.findIndex(g=>g.id===id);if(i<0)return;const g=state.guests.splice(i,1)[0],reward=[12,9,15][g.dish]+Math.floor(g.patience/20);state.coins+=reward;state.served++;if(g.patience>35)state.rating=Math.min(5,state.rating+.02);toast('Order served! +'+reward+' coins');renderOrders();sync()}
+function upgrade(){const cost=state.level*100;if(state.coins<cost){toast('Not enough coins yet.');return}state.coins-=cost;state.level++;toast('Kitchen upgraded to level '+state.level+'!');sync()}
+$('upgrade').addEventListener('click',upgrade);
+document.querySelectorAll('.dish').forEach(b=>b.addEventListener('click',()=>{const d=b.dataset.dish;toast(d+' added to today’s specials.')}));
+document.querySelectorAll('.table-hit').forEach(t=>t.addEventListener('click',()=>{const num=t.dataset.table;const g=state.guests.find((_,i)=>i===Number(num)-1);if(g)toast('Table '+num+': '+g.name+' is waiting for '+dishes[g.dish]+'.');else toast('Table '+num+' is ready for new guests.')}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');const tab=b.dataset.tab;const data={service:['Service is open','Take orders, prepare dishes and serve guests to earn coins.'],menu:['Bistro menu','Garden Pasta · 12 coins\nTomato Soup · 9 coins\nBerry Cake · 15 coins'],team:['Your team','You have '+state.team+' team member(s). Hire more staff in the next update.'],shop:['Bistro shop','Kitchen upgrades improve your restaurant level.']};showModal(data[tab][0],data[tab][1],'Got it',()=>{})}));
+function showModal(title,txt,action,fn){$('modal-title').textContent=title;$('modal-text').textContent=txt;$('modal-action').textContent=action;$('modal').classList.add('show');$('modal-action').onclick=()=>{$('modal').classList.remove('show');fn&&fn()}}
+$('close-modal').onclick=()=>$('modal').classList.remove('show');
+window.gameBack=()=>{if($('modal').classList.contains('show'))$('modal').classList.remove('show');else showModal('Pause','Your progress is saved automatically.','Resume',()=>{})};
+setInterval(()=>{state.elapsed++;state.guests.forEach(g=>g.patience=Math.max(0,g.patience-.6));const before=state.guests.length;state.guests=state.guests.filter(g=>g.patience>0);if(before!==state.guests.length){state.rating=Math.max(3,state.rating-.08);toast('A guest left. Try serving faster.');renderOrders()}if(state.elapsed%17===0)addGuest();if(state.elapsed%60===0){state.day++;state.served=0;toast('A new day begins!');}sync()},1000);
+if(!state.guests.length){addGuest();addGuest()}else renderOrders();sync();
+})();
+</script>
+</body></html>
